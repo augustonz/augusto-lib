@@ -1,0 +1,15 @@
+{
+	"name": "com.augusto.augustolib",
+	"displayName": "Augusto Personal Library",
+	"version": "1.0.0",
+	"description": "This is a library containing various already made different game resources used across different games to speed up game development.",
+	"license": "MIT",
+	"author": {
+		"name": "Augusto Nunes Zacarias"
+	},
+	"dependencies": {
+		"com.unity.cinemachine": "2.9.7"
+	},
+	"repository": {},
+	"publishConfig": {}
+}
