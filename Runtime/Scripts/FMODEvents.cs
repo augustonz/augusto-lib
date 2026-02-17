@@ -1,17 +1,36 @@
 using UnityEngine;
 using FMODUnity;
+using System;
+using System.Linq;
+using System.Collections;
+using System.Collections.Generic;
+using Sirenix.OdinInspector;
 
 namespace AugustoLib
 {
     public class FMODEvents : Singleton<FMODEvents>
     {
 
-        [field: Header("Button Click SFX")]
-        [field: SerializeField] public EventReference buttonClicked { get; private set; }
+        [TableList]
+        public List<FMODEventEntry> soundList = new List<FMODEventEntry>();
+
+        [HideInInspector]
+        public Dictionary<string, EventReference> eventsReferences = new Dictionary<string, EventReference>();
 
         void Awake()
         {
             Singleton<FMODEvents>.ShouldPersist = true;
+            foreach (var entry in soundList)
+            {
+                eventsReferences[entry.Name] = entry.Reference;
+            }
         }
+    }
+
+    [System.Serializable]
+    public struct FMODEventEntry
+    {
+        public string Name;
+        public EventReference Reference;
     }
 }

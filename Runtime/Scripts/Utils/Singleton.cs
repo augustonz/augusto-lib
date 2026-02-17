@@ -1,5 +1,6 @@
 using System.Collections;
 using UnityEngine;
+using Sirenix.OdinInspector;
 
 #if UNITY_EDITOR
 using UnityEditor;
@@ -7,7 +8,7 @@ using UnityEditor;
 
 namespace AugustoLib
 {
-	public abstract class BaseSingleton : MonoBehaviour
+	public abstract class BaseSingleton : SerializedMonoBehaviour
     {
         protected static bool _quitting;
 
