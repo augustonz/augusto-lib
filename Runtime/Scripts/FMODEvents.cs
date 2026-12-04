@@ -4,14 +4,13 @@ using System;
 using System.Linq;
 using System.Collections;
 using System.Collections.Generic;
-using Sirenix.OdinInspector;
 
 namespace AugustoLib
 {
     public class FMODEvents : Singleton<FMODEvents>
     {
 
-        [TableList]
+        [SerializeField]
         public List<FMODEventEntry> soundList = new List<FMODEventEntry>();
 
         [HideInInspector]
@@ -27,7 +26,7 @@ namespace AugustoLib
         }
     }
 
-    [System.Serializable]
+    [Serializable]
     public struct FMODEventEntry
     {
         public string Name;

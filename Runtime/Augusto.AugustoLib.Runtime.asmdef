@@ -2,8 +2,7 @@
     "name": "AugustoLib.Runtime",
     "rootNamespace": "AugustoLib",
     "references": [
-        "GUID:0c752da273b17c547ae705acf0f2adf2",
-        "GUID:e048eeec9bdb9d30448017b829deb3f6"
+        "GUID:0c752da273b17c547ae705acf0f2adf2"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

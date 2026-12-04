@@ -23,8 +23,8 @@ namespace AugustoLib
         private Bus ambienceBus;
         private Bus sfxBus;
 
-        private List<EventInstance> eventInstances;
-        private List<StudioEventEmitter> eventEmitters;
+        private Dictionary<string, EventInstance> eventInstances = new();
+        private Dictionary<string, StudioEventEmitter> eventEmitters = new();
 
         private EventInstance ambienceEventInstance;
         private EventInstance musicEventInstance;
@@ -32,9 +32,6 @@ namespace AugustoLib
         void Awake()
         {
             Singleton<FMODEvents>.ShouldPersist = true;
-
-            eventInstances = new List<EventInstance>();
-            eventEmitters = new List<StudioEventEmitter>();
 
             masterBus = RuntimeManager.GetBus("bus:/");
             musicBus = RuntimeManager.GetBus("bus:/Music");
@@ -44,81 +41,86 @@ namespace AugustoLib
 
         private void Start()
         {
-            // InitializeAmbience(FMODEvents.instance.ambience);
-            // InitializeMusic(FMODEvents.instance.music);
+            updateVolume(EnumAudioType.MASTER, masterVolume);
+            updateVolume(EnumAudioType.MUSIC, musicVolume);
+            updateVolume(EnumAudioType.SFX, SFXVolume);
+            updateVolume(EnumAudioType.AMBIENCE, ambienceVolume);
         }
 
-        private void Update()
+        public float getVolume(EnumAudioType audioType)
         {
-            //Update so this isnt running in the Update loop, but listening to changes in volume options
-            masterBus.setVolume(masterVolume);
-            musicBus.setVolume(musicVolume);
-            ambienceBus.setVolume(ambienceVolume);
-            sfxBus.setVolume(SFXVolume);
+            switch (audioType)
+            {
+                case EnumAudioType.MASTER:
+                    return masterVolume;
+                case EnumAudioType.MUSIC:
+                    return musicVolume;
+                case EnumAudioType.SFX:
+                    return SFXVolume;
+                case EnumAudioType.AMBIENCE:
+                    return ambienceVolume;
+                default:
+                    return 0;
+            }
         }
 
-        private void InitializeAmbience(EventReference ambienceEventReference)
+        public void updateVolume(EnumAudioType audioType, float newVolume)
         {
-            ambienceEventInstance = CreateEventInstance(ambienceEventReference);
-            ambienceEventInstance.start();
-        }
-
-        private void InitializeMusic(EventReference musicEventReference)
-        {
-            musicEventInstance = CreateEventInstance(musicEventReference);
-            musicEventInstance.start();
-        }
-
-        public void SetAmbienceParameter(string parameterName, float parameterValue)
-        {
-            ambienceEventInstance.setParameterByName(parameterName, parameterValue);
-        }
-
-        public void SetMusicParameter(string parameterName, float parameterValue)
-        {
-            musicEventInstance.setParameterByName(parameterName, parameterValue);
-        }
-
-        public void PlayOneShot(EventReference sound, Vector3 worldPos)
-        {
-            RuntimeManager.PlayOneShot(sound, worldPos);
+            switch (audioType)
+            {
+                case EnumAudioType.MASTER:
+                    masterBus.setVolume(newVolume);
+                    masterVolume = newVolume;
+                    break;
+                case EnumAudioType.MUSIC:
+                    musicBus.setVolume(newVolume);
+                    musicVolume = newVolume;
+                    break;
+                case EnumAudioType.SFX:
+                    sfxBus.setVolume(newVolume);
+                    SFXVolume = newVolume;
+                    break;
+                case EnumAudioType.AMBIENCE:
+                    ambienceBus.setVolume(newVolume);
+                    ambienceVolume = newVolume;
+                    break;
+            }
         }
 
         public void PlayOneShot(string eventName, Vector3 worldPos)
         {
             EventReference eventReference = FMODEvents.Instance.eventsReferences[eventName];
-            // if (eventReference is null) {
-            //     Debug.LogError("FMOD event not found for given event name");
-            //     return;
-            // }
             RuntimeManager.PlayOneShot(eventReference, worldPos);
         }
 
         
 
-        public EventInstance CreateEventInstance(EventReference eventReference)
+        public EventInstance CreateOrGetEventInstance(string eventName)
         {
+            if (eventInstances.ContainsKey(eventName)) return eventInstances[eventName];
+            EventReference eventReference = FMODEvents.Instance.eventsReferences[eventName];
             EventInstance eventInstance = RuntimeManager.CreateInstance(eventReference);
-            eventInstances.Add(eventInstance);
+            eventInstances[eventName] = eventInstance;
             return eventInstance;
         }
 
-        public StudioEventEmitter InitializeEventEmitter(EventReference eventReference, GameObject emitterGameObject)
+        public StudioEventEmitter InitializeEventEmitter(string eventName, GameObject emitterGameObject)
         {
+            EventReference eventReference = FMODEvents.Instance.eventsReferences[eventName];
             StudioEventEmitter emitter = emitterGameObject.GetComponent<StudioEventEmitter>();
             emitter.EventReference = eventReference;
-            eventEmitters.Add(emitter);
+            eventEmitters[eventName] = emitter;
             return emitter;
         }
 
         private void CleanUp()
         {
-            foreach (EventInstance eventInstance in eventInstances)
+            foreach (EventInstance eventInstance in eventInstances.Values)
             {
                 eventInstance.stop(FMOD.Studio.STOP_MODE.IMMEDIATE);
                 eventInstance.release();
             }
-            foreach (StudioEventEmitter emitter in eventEmitters)
+            foreach (StudioEventEmitter emitter in eventEmitters.Values)
             {
                 emitter.Stop();
             }
