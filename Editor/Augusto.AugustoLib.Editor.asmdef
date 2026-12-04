@@ -1,3 +1,22 @@
 {
-	"name": "Augusto.AugustoLib.Editor"
+    "name": "Augusto.AugustoLib.Editor",
+    "rootNamespace": "AugustoLib.Editor",
+    "references": [
+        "AugustoLib.Runtime",
+        "GUID:0c752da273b17c547ae705acf0f2adf2",
+        "Unity.InputSystem",
+        "Unity.TextMeshPro",
+        "UnityEngine.UI"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
 }
